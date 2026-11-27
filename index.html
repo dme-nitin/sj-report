@@ -668,6 +668,11 @@
     #eqPrintArea input{ border:none; width:100%; text-align:center; font-size:9.5px; font-family:inherit; }
     #eqPrintArea th.eq-sw2-title{ font-size:15px; font-weight:800; text-transform:uppercase; }
     #eqPrintArea td.eq-sw2-label{ text-align:left; }
+    #eqPrintArea{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    #eqPrintArea .eq-old-data-title-row{ font-size:12px; font-weight:800; }
+    #eqPrintArea .eq-old-data-subheader-row td{ background:#ffe066; font-weight:700; }
+    #eqPrintArea td.eq-old-label-green, #eqPrintArea td.eq-old-row-green{ background:#c9efd5; }
+    #eqPrintArea td.eq-old-label-blue, #eqPrintArea td.eq-old-row-blue{ background:#cfe5fb; }
     #eqPrintArea .eq-print-section-gap{ height:20px; page-break-inside:avoid; }
     #eqPrintArea table{ page-break-inside:avoid; }
   }
@@ -755,6 +760,7 @@
         <button class="eq-period-btn" id="eqSourceWiseBtn" onclick="eqOpenSourceWise()">Source Wise Detailed</button>
         <button class="eq-period-btn" id="eqStatusWiseBtn" onclick="eqOpenStatusWise()">Status Wise Breakup</button>
         <button class="eq-period-btn" id="eqOldDataBtn" onclick="eqOpenOldData()">Old Data</button>
+        <button class="eq-period-btn" id="eqSjBtn" onclick="eqOpenSj()">SJ</button>
         <button class="eq-period-btn" id="eqAmitReportBtn" onclick="eqOpenAmitReport()">Amit Report</button>
         <div class="eq-custom-range" id="eqCustomRange">
           <input type="date" id="eqRangeStart">
@@ -950,6 +956,22 @@
         <span id="eqOldDataStatus" class="eq-sub" style="display:block;margin-bottom:8px;"></span>
         <div id="eqOldDataAsOnLabel" class="eq-old-data-as-on"></div>
         <div id="eqOldDataReportsContainer"></div>
+      </div>
+
+      <div id="eqSjView" class="eq-detail-view">
+        <button class="eq-detail-back" onclick="eqCloseSj()">&larr; Back to Dashboard</button>
+        <span id="eqSjStatus" class="eq-sub" style="display:block;margin-bottom:8px;"></span>
+        <div class="eq-amit-heading-row" style="justify-content:flex-end;">
+          <button class="eq-print-icon-btn" style="position:static;transform:none;" onclick="eqPrintSj()" title="Print report (landscape)" aria-label="Print report">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+          </button>
+        </div>
+        <div id="eqSjAsOnLabel" class="eq-old-data-as-on"></div>
+        <div id="eqSjReportsContainer"></div>
       </div>
 
       <div id="eqAmitReportView" class="eq-detail-view">
@@ -1507,6 +1529,7 @@ function eqEnsureMainView(){
   document.getElementById('eqStatusWiseView').style.display = 'none';
   document.getElementById('eqSourceWiseView').style.display = 'none';
   document.getElementById('eqOldDataView').style.display = 'none';
+  document.getElementById('eqSjView').style.display = 'none';
   document.getElementById('eqAmitReportView').style.display = 'none';
   document.getElementById('eqMainContent').style.display = 'block';
 }
@@ -1515,6 +1538,7 @@ function eqOpenSourceWise(){
   document.getElementById('eqStatusWiseView').style.display = 'none';
   document.getElementById('eqMainContent').style.display = 'none';
   document.getElementById('eqOldDataView').style.display = 'none';
+  document.getElementById('eqSjView').style.display = 'none';
   document.getElementById('eqAmitReportView').style.display = 'none';
   document.getElementById('eqSourceWiseView').style.display = 'block';
   eqInitSourceWiseDates();
@@ -1528,6 +1552,7 @@ function eqOpenStatusWise(){
   document.getElementById('eqMainContent').style.display = 'none';
   document.getElementById('eqSourceWiseView').style.display = 'none';
   document.getElementById('eqOldDataView').style.display = 'none';
+  document.getElementById('eqSjView').style.display = 'none';
   document.getElementById('eqAmitReportView').style.display = 'none';
   document.getElementById('eqStatusWiseView').style.display = 'block';
   eqLoadStatusWise();
@@ -1542,6 +1567,29 @@ function eqClearStatusWiseDates(){
   document.getElementById('eqSw2Start').value = '';
   document.getElementById('eqSw2End').value = '';
   eqLoadStatusWise();
+}
+
+let eqSw2Others = [];
+function eqPrintSw2Others(){
+  const pa = document.getElementById('eqPrintArea');
+  pa.innerHTML = '';
+  const h = document.createElement('h2');
+  h.textContent = 'Other (not in list) - ' + eqSw2Others.length + ' rows';
+  pa.appendChild(h);
+  const cnt = {};
+  eqSw2Others.forEach(o => { cnt[o.status] = (cnt[o.status] || 0) + 1; });
+  const sm = document.createElement('p');
+  sm.style.cssText = 'font-size:12px;';
+  sm.textContent = 'Statuses: ' + Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).map(k => k + ' (' + cnt[k] + ')').join(', ');
+  pa.appendChild(sm);
+  const t = document.createElement('table');
+  t.style.cssText = 'border-collapse:collapse;width:100%;font-size:11px;';
+  t.innerHTML = '<tr><th>#</th><th>Sheet Row</th><th>Date</th><th>Counsellor</th><th>Status</th></tr>' +
+    eqSw2Others.map((o, i) => `<tr><td>${i + 1}</td><td>${o.row}</td><td>${eqEscapeHtml_(o.date)}</td><td>${eqEscapeHtml_(o.counsellor)}</td><td>${eqEscapeHtml_(o.status)}</td></tr>`).join('');
+  t.querySelectorAll('th,td').forEach(c => { c.style.border = '1px solid #444'; c.style.padding = '2px 5px'; });
+  pa.appendChild(t);
+  document.body.classList.add('eq-printing-mode');
+  window.print();
 }
 
 async function eqLoadStatusWise(){
@@ -1559,6 +1607,7 @@ async function eqLoadStatusWise(){
     const json = await res.json();
     if (myId !== eqSw2RequestId) return;
     if (json.status !== 'ok') throw new Error(json.message || 'bad response');
+    eqSw2Others = json.others || [];
 
     const cols = json.counsellors || [];
     document.getElementById('eqSw2Head').innerHTML =
@@ -1572,7 +1621,9 @@ async function eqLoadStatusWise(){
       const counts = r.counts || [];
       counts.forEach((n, k) => { colTotals[k] = (colTotals[k] || 0) + (Number(n) || 0); });
       const rowSum = counts.reduce((a, n) => a + (Number(n) || 0), 0);
-      return `<tr><td class="eq-sw2-label">${eqEscapeHtml_(r.status)}</td>${counts.map(n => `<td class="eq-sw2-num">${n}</td>`).join('')}<td class="eq-sw2-num"><b>${rowSum}</b></td></tr>`;
+      const isOther = String(r.status).indexOf('Other (not in list)') === 0;
+      const lbl = eqEscapeHtml_(r.status) + (isOther ? ' <a href="#" onclick="eqPrintSw2Others();return false;" style="font-size:11px;">[List PDF]</a>' : '');
+      return `<tr><td class="eq-sw2-label">${lbl}</td>${counts.map(n => `<td class="eq-sw2-num">${n}</td>`).join('')}<td class="eq-sw2-num"><b>${rowSum}</b></td></tr>`;
     }).join('');
     const grand = colTotals.reduce((a, n) => a + n, 0);
     document.getElementById('eqSw2Body').innerHTML = rowHtml +
@@ -1584,6 +1635,7 @@ async function eqLoadStatusWise(){
 }
 
 function eqOpenOldData(){
+  document.getElementById('eqSjView').style.display = 'none';
   document.getElementById('eqStatusWiseView').style.display = 'none';
   document.getElementById('eqMainContent').style.display = 'none';
   document.getElementById('eqSourceWiseView').style.display = 'none';
@@ -1594,6 +1646,7 @@ function eqOpenOldData(){
 
 function eqCloseOldData(){
   document.getElementById('eqOldDataView').style.display = 'none';
+  document.getElementById('eqSjView').style.display = 'none';
   document.getElementById('eqMainContent').style.display = 'block';
 }
 
@@ -1667,11 +1720,44 @@ async function eqLoadAmitReport(){
   }
 }
 
+function eqOpenSj(){
+  document.getElementById('eqStatusWiseView').style.display = 'none';
+  document.getElementById('eqMainContent').style.display = 'none';
+  document.getElementById('eqSourceWiseView').style.display = 'none';
+  document.getElementById('eqOldDataView').style.display = 'none';
+  document.getElementById('eqAmitReportView').style.display = 'none';
+  document.getElementById('eqSjView').style.display = 'block';
+  eqLoadSj();
+}
+
+function eqCloseSj(){
+  document.getElementById('eqSjView').style.display = 'none';
+  document.getElementById('eqMainContent').style.display = 'block';
+}
+
+// Prints the SJ report in LANDSCAPE (a temporary @page rule, removed after printing).
+function eqPrintSj(){
+  const pa = document.getElementById('eqPrintArea');
+  pa.innerHTML = '';
+  document.querySelectorAll('#eqSjReportsContainer table').forEach(t => {
+    pa.appendChild(t.cloneNode(true));
+    const gap = document.createElement('div');
+    gap.className = 'eq-print-section-gap';
+    pa.appendChild(gap);
+  });
+  let st = document.getElementById('eqLandscapeStyle');
+  if (!st) { st = document.createElement('style'); st.id = 'eqLandscapeStyle'; document.head.appendChild(st); }
+  st.textContent = '@media print{ @page{ size: A4 landscape; margin: 10mm; } }';
+  document.body.classList.add('eq-printing-mode');
+  window.print();
+}
+
 function eqOpenAmitReport(){
   document.getElementById('eqStatusWiseView').style.display = 'none';
   document.getElementById('eqMainContent').style.display = 'none';
   document.getElementById('eqSourceWiseView').style.display = 'none';
   document.getElementById('eqOldDataView').style.display = 'none';
+  document.getElementById('eqSjView').style.display = 'none';
   document.getElementById('eqAmitReportView').style.display = 'block';
   eqLoadAmitReport();
 }
@@ -1735,6 +1821,8 @@ function eqPrintAmitReport(){
 }
 
 window.addEventListener('afterprint', () => {
+  const ls = document.getElementById('eqLandscapeStyle');
+  if (ls) ls.remove();
   document.body.classList.remove('eq-printing-mode');
   document.getElementById('eqPrintArea').innerHTML = '';
 });
@@ -1763,10 +1851,14 @@ function eqOldLabelKey_(s){
   return String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
 }
 
-async function eqLoadOldData(){
-  const statusEl = document.getElementById('eqOldDataStatus');
-  const containerEl = document.getElementById('eqOldDataReportsContainer');
-  const asOnEl = document.getElementById('eqOldDataAsOnLabel');
+async function eqLoadOldData(){ return eqLoadReports_({ action: 'oldData', status: 'eqOldDataStatus', container: 'eqOldDataReportsContainer', asOn: 'eqOldDataAsOnLabel', loaded: () => { eqOldDataLoaded = true; } }); }
+let eqSjLoaded = false;
+async function eqLoadSj(){ return eqLoadReports_({ action: 'sj', status: 'eqSjStatus', container: 'eqSjReportsContainer', asOn: 'eqSjAsOnLabel', loaded: () => { eqSjLoaded = true; } }); }
+
+async function eqLoadReports_(cfg){
+  const statusEl = document.getElementById(cfg.status);
+  const containerEl = document.getElementById(cfg.container);
+  const asOnEl = document.getElementById(cfg.asOn);
 
   if (SCRIPT_URL.includes('PASTE_YOUR')) {
     statusEl.textContent = 'Sheet not connected yet';
@@ -1774,7 +1866,7 @@ async function eqLoadOldData(){
   }
   try {
     statusEl.textContent = 'Loading...';
-    const res = await eqFetchWithRetry(SCRIPT_URL + '?action=oldData&_=' + Date.now());
+    const res = await eqFetchWithRetry(SCRIPT_URL + '?action=' + cfg.action + '&_=' + Date.now());
     const json = await res.json();
     if (json.status !== 'ok') throw new Error(json.message || 'bad response');
 
@@ -1797,7 +1889,7 @@ async function eqLoadOldData(){
           </table>
         </div>`;
       statusEl.textContent = 'Connected - synced with sheet';
-      eqOldDataLoaded = true;
+      cfg.loaded();
       return;
     }
 
@@ -1854,9 +1946,9 @@ async function eqLoadOldData(){
     }).join('');
 
     statusEl.textContent = 'Connected - synced with sheet';
-    eqOldDataLoaded = true;
+    cfg.loaded();
   } catch (err) {
-    statusEl.textContent = 'Could not load Old Data reports';
+    statusEl.textContent = 'Could not load report';
   }
 }
 
@@ -2298,6 +2390,7 @@ async function eqHandleRefresh(){
   eqEnsureMainView();
   const fetches = [eqLoadLiveData(), eqLoadDocsClassifiedData(), eqLoadSpendData(), eqLoadFairData()];
   if (eqOldDataLoaded) fetches.push(eqLoadOldData());
+  if (eqSjLoaded) fetches.push(eqLoadSj());
   await Promise.all(fetches);
   eqRenderAll();
   btn.classList.remove('eq-spinning');
