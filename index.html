@@ -751,16 +751,16 @@
 
       <div class="eq-filter-bar">
         <div class="eq-period-btns" id="eqPeriodBtns">
-          <button class="eq-period-btn active" data-period="last6days">Last 6 Days</button>
+          <button class="eq-period-btn active" data-period="last6days">Last 6 Days Enquiry</button>
           <button class="eq-period-btn" data-period="today">Today</button>
           <button class="eq-period-btn" data-period="currentMonth">Current Month</button>
           <button class="eq-period-btn" data-period="lastMonth">Last Month</button>
           <button class="eq-period-btn" data-period="custom">Custom Date Range</button>
         </div>
+        <button class="eq-period-btn" id="eqDocsAppBtn" onclick="eqOpenDocsApp()">Last 8 Months Docs vs App</button>
         <button class="eq-period-btn" id="eqSourceWiseBtn" onclick="eqOpenSourceWise()">Source Wise Detailed</button>
         <button class="eq-period-btn" id="eqStatusWiseBtn" onclick="eqOpenStatusWise()">Status Wise Breakup</button>
         <button class="eq-period-btn" id="eqOldDataBtn" onclick="eqOpenOldData()">Old Data</button>
-        <button class="eq-period-btn" id="eqSjBtn" onclick="eqOpenSj()">SJ</button>
         <button class="eq-period-btn" id="eqAmitReportBtn" onclick="eqOpenAmitReport()">Amit Report</button>
         <div class="eq-custom-range" id="eqCustomRange">
           <input type="date" id="eqRangeStart">
@@ -951,27 +951,27 @@
         </div>
       </div>
 
+      <div id="eqDocsAppView" class="eq-detail-view">
+        <button class="eq-detail-back" onclick="eqCloseDocsApp()">&larr; Back to Dashboard</button>
+        <span id="eqDocsAppStatus" class="eq-sub" style="display:block;margin-bottom:8px;"></span>
+        <div class="eq-old-data-panel">
+          <div class="eq-table-scroll">
+            <table class="eq-old-data-table" style="min-width:420px;">
+              <thead>
+                <tr><th colspan="4" class="eq-old-data-title-row">LAST 8 MONTHS - DOCS VS APPLICATIONS</th></tr>
+                <tr><th>Month</th><th>Docs Received</th><th>Applications</th><th>Application %</th></tr>
+              </thead>
+              <tbody id="eqDocsAppBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
       <div id="eqOldDataView" class="eq-detail-view">
         <button class="eq-detail-back" onclick="eqCloseOldData()">&larr; Back to Dashboard</button>
         <span id="eqOldDataStatus" class="eq-sub" style="display:block;margin-bottom:8px;"></span>
         <div id="eqOldDataAsOnLabel" class="eq-old-data-as-on"></div>
         <div id="eqOldDataReportsContainer"></div>
-      </div>
-
-      <div id="eqSjView" class="eq-detail-view">
-        <button class="eq-detail-back" onclick="eqCloseSj()">&larr; Back to Dashboard</button>
-        <span id="eqSjStatus" class="eq-sub" style="display:block;margin-bottom:8px;"></span>
-        <div class="eq-amit-heading-row" style="justify-content:flex-end;">
-          <button class="eq-print-icon-btn" style="position:static;transform:none;" onclick="eqPrintSj()" title="Print report (landscape)" aria-label="Print report">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="6 9 6 2 18 2 18 9"></polyline>
-              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-              <rect x="6" y="14" width="12" height="8"></rect>
-            </svg>
-          </button>
-        </div>
-        <div id="eqSjAsOnLabel" class="eq-old-data-as-on"></div>
-        <div id="eqSjReportsContainer"></div>
       </div>
 
       <div id="eqAmitReportView" class="eq-detail-view">
@@ -1529,7 +1529,7 @@ function eqEnsureMainView(){
   document.getElementById('eqStatusWiseView').style.display = 'none';
   document.getElementById('eqSourceWiseView').style.display = 'none';
   document.getElementById('eqOldDataView').style.display = 'none';
-  document.getElementById('eqSjView').style.display = 'none';
+  document.getElementById('eqDocsAppView').style.display = 'none';
   document.getElementById('eqAmitReportView').style.display = 'none';
   document.getElementById('eqMainContent').style.display = 'block';
 }
@@ -1538,7 +1538,7 @@ function eqOpenSourceWise(){
   document.getElementById('eqStatusWiseView').style.display = 'none';
   document.getElementById('eqMainContent').style.display = 'none';
   document.getElementById('eqOldDataView').style.display = 'none';
-  document.getElementById('eqSjView').style.display = 'none';
+  document.getElementById('eqDocsAppView').style.display = 'none';
   document.getElementById('eqAmitReportView').style.display = 'none';
   document.getElementById('eqSourceWiseView').style.display = 'block';
   eqInitSourceWiseDates();
@@ -1552,7 +1552,7 @@ function eqOpenStatusWise(){
   document.getElementById('eqMainContent').style.display = 'none';
   document.getElementById('eqSourceWiseView').style.display = 'none';
   document.getElementById('eqOldDataView').style.display = 'none';
-  document.getElementById('eqSjView').style.display = 'none';
+  document.getElementById('eqDocsAppView').style.display = 'none';
   document.getElementById('eqAmitReportView').style.display = 'none';
   document.getElementById('eqStatusWiseView').style.display = 'block';
   eqLoadStatusWise();
@@ -1635,7 +1635,7 @@ async function eqLoadStatusWise(){
 }
 
 function eqOpenOldData(){
-  document.getElementById('eqSjView').style.display = 'none';
+  document.getElementById('eqDocsAppView').style.display = 'none';
   document.getElementById('eqStatusWiseView').style.display = 'none';
   document.getElementById('eqMainContent').style.display = 'none';
   document.getElementById('eqSourceWiseView').style.display = 'none';
@@ -1646,7 +1646,7 @@ function eqOpenOldData(){
 
 function eqCloseOldData(){
   document.getElementById('eqOldDataView').style.display = 'none';
-  document.getElementById('eqSjView').style.display = 'none';
+  document.getElementById('eqDocsAppView').style.display = 'none';
   document.getElementById('eqMainContent').style.display = 'block';
 }
 
@@ -1720,36 +1720,38 @@ async function eqLoadAmitReport(){
   }
 }
 
-function eqOpenSj(){
+let eqDocsAppReqId = 0;
+function eqOpenDocsApp(){
   document.getElementById('eqStatusWiseView').style.display = 'none';
   document.getElementById('eqMainContent').style.display = 'none';
   document.getElementById('eqSourceWiseView').style.display = 'none';
   document.getElementById('eqOldDataView').style.display = 'none';
   document.getElementById('eqAmitReportView').style.display = 'none';
-  document.getElementById('eqSjView').style.display = 'block';
-  eqLoadSj();
+  document.getElementById('eqDocsAppView').style.display = 'block';
+  eqLoadDocsApp();
 }
-
-function eqCloseSj(){
-  document.getElementById('eqSjView').style.display = 'none';
+function eqCloseDocsApp(){
+  document.getElementById('eqDocsAppView').style.display = 'none';
   document.getElementById('eqMainContent').style.display = 'block';
 }
-
-// Prints the SJ report in LANDSCAPE (a temporary @page rule, removed after printing).
-function eqPrintSj(){
-  const pa = document.getElementById('eqPrintArea');
-  pa.innerHTML = '';
-  document.querySelectorAll('#eqSjReportsContainer table').forEach(t => {
-    pa.appendChild(t.cloneNode(true));
-    const gap = document.createElement('div');
-    gap.className = 'eq-print-section-gap';
-    pa.appendChild(gap);
-  });
-  let st = document.getElementById('eqLandscapeStyle');
-  if (!st) { st = document.createElement('style'); st.id = 'eqLandscapeStyle'; document.head.appendChild(st); }
-  st.textContent = '@media print{ @page{ size: A4 landscape; margin: 10mm; } }';
-  document.body.classList.add('eq-printing-mode');
-  window.print();
+async function eqLoadDocsApp(){
+  const statusEl = document.getElementById('eqDocsAppStatus');
+  if (SCRIPT_URL.includes('PASTE_YOUR')) { statusEl.textContent = 'Sheet not connected yet'; return; }
+  const myId = ++eqDocsAppReqId;
+  statusEl.textContent = 'Loading...';
+  try {
+    const res = await eqFetchWithRetry(SCRIPT_URL + '?action=docsvsapp&_=' + Date.now());
+    const json = await res.json();
+    if (myId !== eqDocsAppReqId) return;
+    if (json.status !== 'ok') throw new Error(json.message || 'bad response');
+    document.getElementById('eqDocsAppBody').innerHTML = (json.rows || []).map(r => {
+      const pct = r.docs > 0 ? (r.apps / r.docs * 100) : 0;
+      return `<tr><td>${eqEscapeHtml_(r.label)}</td><td>${r.docs}</td><td>${r.apps}</td><td>${r.docs > 0 ? pct.toFixed(1) + '%' : '-'}</td></tr>`;
+    }).join('');
+    statusEl.textContent = 'Connected - synced with sheet';
+  } catch (err) {
+    if (myId === eqDocsAppReqId) statusEl.textContent = 'Could not load Docs vs Applications';
+  }
 }
 
 function eqOpenAmitReport(){
@@ -1757,7 +1759,7 @@ function eqOpenAmitReport(){
   document.getElementById('eqMainContent').style.display = 'none';
   document.getElementById('eqSourceWiseView').style.display = 'none';
   document.getElementById('eqOldDataView').style.display = 'none';
-  document.getElementById('eqSjView').style.display = 'none';
+  document.getElementById('eqDocsAppView').style.display = 'none';
   document.getElementById('eqAmitReportView').style.display = 'block';
   eqLoadAmitReport();
 }
@@ -1821,8 +1823,6 @@ function eqPrintAmitReport(){
 }
 
 window.addEventListener('afterprint', () => {
-  const ls = document.getElementById('eqLandscapeStyle');
-  if (ls) ls.remove();
   document.body.classList.remove('eq-printing-mode');
   document.getElementById('eqPrintArea').innerHTML = '';
 });
@@ -1852,8 +1852,6 @@ function eqOldLabelKey_(s){
 }
 
 async function eqLoadOldData(){ return eqLoadReports_({ action: 'oldData', status: 'eqOldDataStatus', container: 'eqOldDataReportsContainer', asOn: 'eqOldDataAsOnLabel', loaded: () => { eqOldDataLoaded = true; } }); }
-let eqSjLoaded = false;
-async function eqLoadSj(){ return eqLoadReports_({ action: 'sj', status: 'eqSjStatus', container: 'eqSjReportsContainer', asOn: 'eqSjAsOnLabel', loaded: () => { eqSjLoaded = true; } }); }
 
 async function eqLoadReports_(cfg){
   const statusEl = document.getElementById(cfg.status);
@@ -2390,7 +2388,6 @@ async function eqHandleRefresh(){
   eqEnsureMainView();
   const fetches = [eqLoadLiveData(), eqLoadDocsClassifiedData(), eqLoadSpendData(), eqLoadFairData()];
   if (eqOldDataLoaded) fetches.push(eqLoadOldData());
-  if (eqSjLoaded) fetches.push(eqLoadSj());
   await Promise.all(fetches);
   eqRenderAll();
   btn.classList.remove('eq-spinning');
