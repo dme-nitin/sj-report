@@ -958,7 +958,7 @@
           <div class="eq-table-scroll">
             <table class="eq-old-data-table" style="min-width:420px;">
               <thead>
-                <tr><th colspan="4" class="eq-old-data-title-row">LAST 8 MONTHS - DOCS VS APPLICATIONS</th></tr>
+                <tr><th colspan="4" class="eq-old-data-title-row">DOCS VS APPLICATIONS</th></tr>
                 <tr><th>Month</th><th>Docs Received</th><th>Applications</th><th>Application %</th></tr>
               </thead>
               <tbody id="eqDocsAppBody"></tbody>
@@ -1744,10 +1744,23 @@ async function eqLoadDocsApp(){
     const json = await res.json();
     if (myId !== eqDocsAppReqId) return;
     if (json.status !== 'ok') throw new Error(json.message || 'bad response');
-    document.getElementById('eqDocsAppBody').innerHTML = (json.rows || []).map(r => {
-      const pct = r.docs > 0 ? (r.apps / r.docs * 100) : 0;
-      return `<tr><td>${eqEscapeHtml_(r.label)}</td><td>${r.docs}</td><td>${r.apps}</td><td>${r.docs > 0 ? pct.toFixed(1) + '%' : '-'}</td></tr>`;
-    }).join('');
+    const pctTxt = (a, d) => d > 0 ? (a / d * 100).toFixed(1) + '%' : '-';
+    const block = (list, title) => {
+      list = list || [];
+      let html = `<tr class="eq-old-data-subheader-row"><td colspan="4"><b>${title}</b></td></tr>`;
+      let sd = 0, sa = 0;
+      list.forEach(r => {
+        sd += r.docs; sa += r.apps;
+        html += `<tr><td>${eqEscapeHtml_(r.label)}</td><td>${r.docs}</td><td>${r.apps}</td><td>${pctTxt(r.apps, r.docs)}</td></tr>`;
+      });
+      const n = list.length || 1;
+      const ad = sd / n, aa = sa / n;
+      html += `<tr class="eq-sw2-total-row"><td><b>Average</b></td><td><b>${ad.toFixed(1)}</b></td><td><b>${aa.toFixed(1)}</b></td><td><b>${pctTxt(aa, ad)}</b></td></tr>`;
+      return html;
+    };
+    const gap = '<tr><td colspan="4" style="border:none;background:transparent;height:26px;padding:0;"></td></tr>';
+    document.getElementById('eqDocsAppBody').innerHTML =
+      block(json.rows, 'Current Financial Year') + gap + block(json.prevRows, 'Last Financial Year');
     statusEl.textContent = 'Connected - synced with sheet';
   } catch (err) {
     if (myId === eqDocsAppReqId) statusEl.textContent = 'Could not load Docs vs Applications';
